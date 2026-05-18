@@ -1,0 +1,358 @@
+class Operacion:
+    
+    def __init__(self,fecha_operacion,montos,lugares_evento,estado_operacion):
+        self.fecha_operacion=fecha_operacion
+        self.montos=montos
+        self.lugares_evento=lugares_evento
+        self.estado_operacion=estado_operacion
+        
+    def registro_operacion(self, operacion):
+        return (f"Operacion: {operacion}\n"
+            f"Fecha: {self.fecha_operacion}\n"
+            f"Lugar y Ubicacion: {self.lugares_evento}\n"
+            f"Estado de operacion: {self.estado_operacion}")
+    
+    def monto_operacion(self):
+        return (f"Ingrese el monto necesitado para la operacion: {self.montos}")
+    
+    def etapa_operacion(self):
+        return (f"Etapa de la operacion: {self.estado_operacion}")
+    
+class Reservar(Operacion):
+    
+    def __init__ (self, fecha_operacion, montos, lugares_evento, estado_operacion, tiempo_limite, asiento_reservado, fecha_y_hora):
+        super().__init__(fecha_operacion, montos, lugares_evento, estado_operacion)
+        self.tiempo_limite=tiempo_limite
+        self.asiento_reservado=asiento_reservado
+        self.fecha_y_hora=fecha_y_hora
+        
+    def reservar_asiento(self):
+        if self.asiento_reservado == "Disponible":
+            return (f"Asiento: {self.asiento_reservado}\n"
+                    f"Monto: {self.montos}\n"
+                    f"Lugar y Ubicacion: {self.lugares_evento}\n"
+                    f"Fecha y hora: {self.fecha_y_hora}\n"
+                    f"Tiempo límite: {self.tiempo_limite}")
+        else:
+            return (f"El asiento no esta disponible para reservar: {self.asiento_reservado}\n")
+
+    def cancelar_reservacion(self):
+        asiento = self.asiento_reservado
+        cancelacion= input(f"¿Desea cancelar la reservacion del asiento {asiento}? (Sí/No): ").strip().lower()
+        if cancelacion == "si:":
+            return (f"Reservacion a cancelar: {asiento}\n"
+                    f"Fecha y hora: {self.fecha_y_hora}\n"
+                    f"Reservacion cancelada: {self.asiento_reservado}\n"
+                    "Reservacion cancelada con exito. Gracias por preferencia")
+        elif cancelacion == "no":
+            return "Operación cancelada. No se generó la cancelación."
+        else:
+            return (f"No se puede cancelar la reservacion. El asiento no esta reservado: {asiento}\n")
+    
+    def etapa_operacion(self):
+        if self.estado_operacion == "En proceso":
+            return super().etapa_operacion()
+        elif self.estado_operacion == "Reservada":
+            return super().etapa_operacion()
+        else:
+            return ("Cancelacion de proceso de reservacion.")
+        
+class Comprar(Operacion):
+    
+    def __init__ (self, fecha_operacion, montos, lugares_evento, estado_operacion, metodo_pago, numero_tarjeta, folio_compra,fecha_vencimiento):
+        super().__init__(fecha_operacion, montos, lugares_evento, estado_operacion)
+        self.metodo_pago=metodo_pago
+        self.folio_compra=folio_compra
+        self.numero_tarjeta=numero_tarjeta
+        self.fecha_vencimiento=fecha_vencimiento
+    
+    def procesar_compra(self):
+        if self.metodo_pago == "Metodo de pago" and self.numero_tarjeta != "" and self.fecha_vencimiento != "":
+            return (f"Seleccione Método de pago: {self.metodo_pago}\n"
+                    f"Número de tarjeta: {self.numero_tarjeta}\n"
+                    f"Fecha de vencimiento: {self.fecha_vencimiento}"
+                    f"Procesando compra: {self.estado_operacion}\n"
+                    f"Folio de compra: {self.folio_compra}\n")
+        else:
+            return (f"Error en el proceso de compra. Verifique el método de pago o datos ingresados.\n")
+
+    def confirmar_compra(self):
+        if self.estado_operacion == "Reservada":
+            self.estado_operacion = "Compra exitosa"
+            return (f"Compra realizada: {self.estado_operacion}\n"
+                    f"Método de pago: {self.metodo_pago}\n"
+                    f"Folio de compra: {self.folio_compra}\n"
+                    f"Número de tarjeta: {self.numero_tarjeta}\n"
+                    f"Fecha de vencimiento: {self.fecha_vencimiento}")
+        else:
+            return (f"No se puede realizar la compra. El estado de la operación es: {self.estado_operacion}\n")
+
+class Pago(Operacion):
+    
+    def __init__ (self, fecha_operacion, montos, lugares_evento, estado_operacion, tipo_pago, referencia_pago, numero_tarjeta, fecha_vencimiento):
+        super().__init__(fecha_operacion, montos, lugares_evento, estado_operacion)
+        self.tipo_pago=tipo_pago
+        self.referencia_pago=referencia_pago
+        self.numero_tarjeta=numero_tarjeta
+        self.fecha_vencimiento=fecha_vencimiento
+    
+    def validar_pago(self):
+        if self.tipo_pago == "Tarjeta de debito/credito" and self.numero_tarjeta != "" and self.fecha_vencimiento != "":
+            return (f"Validación de pago exitosa: {self.metodo_pago}\n"
+                    f"Número de tarjeta: {self.numero_tarjeta}\n"
+                    f"Fecha de vencimiento: {self.fecha_vencimiento}")
+        else:
+            return (f"Validación de pago fallida. Verifique el método de pago y la referencia.\n")
+
+    def realizar_pago(self):
+        if self.estado_operacion == "Compra exitosa":
+            self.estado_operacion = "Pagada"
+            return (f"Pago realizado: {self.estado_operacion}\n"
+                    f"Método de pago: {self.tipo_pago}\n"
+                    f"Referencia de pago: {self.referencia_pago}\n"
+                    f"Fecha de vencimiento: {self.fecha_vencimiento}")
+        else:
+            return (f"No se puede realizar el pago. El estado de la operación es: {self.estado_operacion}\n")
+        
+        def reembolso(self):
+            if self.estado_operacion == "Pagada":
+                self.estado_operacion = "Reembolsada"
+                return (f"Reembolso procesado: {self.estado_operacion}\n")
+            else:
+                return (f"No se puede procesar el reembolso. El estado de la operación es: {self.estado_operacion}\n"
+                        "intente de nuevo más tarde o contacte al soporte.")
+
+from fpdf import FPDF
+from twilio.rest import Client           
+class Factura(Operacion):
+    
+    def __init__ (self, fecha_operacion, montos, lugares_evento, estado_operacion, folio_factura, fecha_emision, detalles_factura):
+        super().__init__(fecha_operacion, montos, lugares_evento, estado_operacion)
+        self.folio_factura=folio_factura
+        self.fecha_emision=fecha_emision
+        self.detalles_factura=detalles_factura
+    
+    def generar_factura(self):
+        respuesta = input("¿Desea generar la factura? (Sí/No): ").strip().lower()#limpia espacios y convierte la respuesta a minúsculas, así acepta "Sí", "si", "SI", todas las variantes se convierten en "si"
+        if respuesta == "sí" or respuesta == "si":
+            return (f"Generando factura...\n"
+                    f"Factura generada: {self.folio_factura}\n"
+                    f"Fecha de emisión: {self.fecha_emision}\n"
+                    f"Detalles de la factura: {self.detalles_factura}")
+        elif respuesta == "no":
+            return "Operación cancelada. No se generó la factura."
+        else:
+            return "Respuesta inválida. Por favor escriba 'Sí' o 'No'."
+
+    def descargar_factura(self):
+        if self.estado_operacion == "Pagada":
+            contenido = (f"Factura descargada: {self.folio_factura}\n"
+                         f"Fecha de emisión: {self.fecha_emision}\n"
+                         f"Detalles de la factura: {self.detalles_factura}\n")
+            
+            # Guardar en archivo de texto
+            nombre_archivo = f"Factura_{self.folio_factura}.txt"
+            with open(nombre_archivo, "w", encoding="utf-8") as f:
+                f.write(contenido)
+            
+            return f"Factura guardada en el archivo: {nombre_archivo}"
+        else:
+            return (f"No se puede descargar la factura. El estado de la operación es: {self.estado_operacion}\n"
+                    "Intente realizar el pago para generar la factura.")
+
+    def generar_pdf(self):
+        pdf = FPDF()
+        pdf.add_page()
+        pdf.set_font("Arial", size=12)
+        
+        pdf.cell(200, 10, txt=f"Factura: {self.folio_factura}", ln=True)
+        pdf.cell(200, 10, txt=f"Fecha de emisión: {self.fecha_emision}", ln=True)
+        pdf.multi_cell(200, 10, txt=f"Detalles: {self.detalles_factura}")
+        
+        nombre_archivo = f"Factura_{self.folio_factura}.pdf"
+        pdf.output(nombre_archivo)
+        return nombre_archivo
+
+    def enviar_por_whatsapp(self, archivo_factura, destinatario, account_sid, auth_token, numero_twilio):
+        client = Client(account_sid, auth_token)
+
+        mensaje = client.messages.create(
+            from_=f"whatsapp:{numero_twilio}",   # Número de Twilio habilitado para WhatsApp
+            body="Aquí está tu factura en PDF.",
+            to=f"whatsapp:{destinatario}"        # Número del cliente con prefijo internacional
+        )
+
+        print("Factura enviada por WhatsApp. SID:", mensaje.sid)
+
+class Categoria:
+
+    def __init__(self, nombre_categoria, precio, beneficios):
+        self.nombre_categoria=nombre_categoria
+        self.precio=precio
+        self.beneficios=beneficios
+    
+    def categoria_ticket(self):
+        return(f"Categoria:{self.nombre_categoria}\n")
+
+    def info_categoria(self):
+        return ("Garantia 100%\n"
+                "Respaldo en todos los pedidos\n"
+                "Boletos originales con entregas a timepo para cada eventon\n" 
+                "Reembolso total si el evento se cancela o no se reprograma\n"
+                "Atencion al cliente 24/7\n")
+
+class TicketGeneral(Categoria):
+
+    def __init__(self, nombre_categoria, precio, beneficios, area):
+        super().__init__(nombre_categoria, precio, beneficios)
+        self.area=area
+    
+    def acceso_general(self):
+        return (f"Area: {self.area}\n"
+                f"Precio: {self.precio}\n"
+                f"Beneficios: {self.beneficios}")
+    def info_general(self):
+        return ("Acceso a zona general\n"
+                "Sin acceso a backstage\n"
+                "Sin acceso a meet and greet\n"
+                "Sin acceso a merch exclusivo\n")
+
+class TicketVip(Categoria):
+
+    def __init__(self, nombre_categoria, precio, beneficios, area, acceso_backstage):
+        super().__init__(nombre_categoria, precio, beneficios)
+        self.area=area
+        self.acceso_backstage=acceso_backstage
+    
+    def acceso_vip(self):
+        return (f"Area: {self.area}\n"
+                f"Acceso a backstage: {self.acceso_backstage}\n"
+                f"Precio: {self.precio}\n"
+                f"Beneficios: {self.beneficios}")
+    
+    def info_vip(self):
+        return ("Acceso a zona VIP\n"
+                "Acceso a backstage\n"
+                "Sin acceso a meet and greet\n"
+                "Sin acceso a merch exclusivo\n")
+
+class TicketGolden(Categoria):
+
+        def __init__(self, nombre_categoria, precio, beneficios, membresia,area, acceso_backstage, acceso_meet_greet, acceso_merch_exclusivo):
+            super().__init__(nombre_categoria, precio, beneficios)
+            self.membresia=membresia
+            self.area=area
+            self.acceso_backstage=acceso_backstage
+            self.acceso_meet_greet=acceso_meet_greet
+            self.acceso_merch_exclusivo=acceso_merch_exclusivo
+        
+        def acceso_golden(self):
+            return (f"Area: {self.area}\n"
+                f"Acceso a backstage: {self.acceso_backstage}\n"
+                f"Precio: {self.precio}\n"
+                f"Beneficios: {self.beneficios}")
+        
+        def info_golden(self):
+            return ("Acceso a zona Golden\n"
+                "Acceso a backstage\n"
+                "Acceso a meet and greet\n"
+                "Acceso a merch exclusivo\n")
+
+class TicketStar(Categoria):
+
+        def __init__(self, nombre_categoria, precio, beneficios, membresia,area, acceso_backstage, acceso_meet_greet, acceso_merch_exclusivo):
+            super().__init__(nombre_categoria, precio, beneficios)
+            self.membresia=membresia
+            self.area=area
+            self.acceso_backstage=acceso_backstage
+            self.acceso_meet_greet=acceso_meet_greet
+            self.acceso_merch_exclusivo=acceso_merch_exclusivo
+        
+        def acceso_star(self):
+            return (f"Area: {self.area}\n"
+                f"Acceso a backstage: {self.acceso_backstage}\n"
+                f"Precio: {self.precio}\n"
+                f"Beneficios: {self.beneficios}")
+        
+        def info_star(self):
+            return ("Acceso a zona Star\n"
+                "Acceso a backstage\n"
+                "Acceso a meet and greet\n"
+                "Acceso a merch exclusivo\n")
+        
+class EstadoTicket:
+    def __init__(self, codigo_ticket, no_contro, estado):
+        self.codigo_ticket=codigo_ticket
+        self.no_control=no_control
+        self.estado=estado
+    
+    def estado_ticket(self):
+        if self.estado == "disponible":
+            return (f"El ticket con código {self.codigo_ticket} y número de control {self.no_control} está disponible para su compra.\n")
+        elif self.estado == "reservado":
+            return (f"El ticket con código {self.codigo_ticket} y número de control {self.no_control} está reservado.\n")   
+        elif self.estado == "vendido":
+            return (f"El ticket con código {self.codigo_ticket} y número de control {self.no_control} ha sido vendido.\n")
+        elif self.estado == "cancelado":
+            return (f"El ticket con código {self.codigo_ticket} y número de control {self.no_control} ha sido cancelado.\n")    
+        else:
+            return (f"El ticket con código {self.codigo_ticket} y número de control {self.no_control} tiene un estado desconocido: {self.estado}\n")    
+
+class ControlTicket:
+
+    def __init__(self, codigo_control_ticket, clasificacion, fecha_generado):
+        self.codigo_control_ticket=codigo_control_ticket
+        self.clasificacion=clasificacion
+        self.fecha_generado=fecha_generado
+    
+    def generar_codigo(self):
+        codigo = f"{self.clasificacion}-{self.codigo_control_ticket}-datetime.now().strftime('%Y%m%d%H%M%S')}"
+        return codigo
+
+    def validar_activacion_ticket(self):
+        return codigo.startswith(self.clasificacion)
+    
+class GenerardorQR(ControlTicket):
+
+    def crear_qr(self):
+        codigo = self.generar_codigo()
+        qr = qrcode.make(codigo)
+        nombre_archivo= f"TickerQR_{self.codigo_control_ticket}.png"
+        qr.save(nombre_archivo)
+        return f"Código QR generado y guardado como: {nombre_archivo}"
+    
+    def actualizar_qr(self):
+        print ("Actualizando código QR...")
+        return self.crear_qr()
+    
+    def descargar_qr(self):
+        print ("Descargando código QR...")
+        return f"Archivo descargado: TickerQR_{self.codigo_control_ticket}.png"
+    
+class ValidarQR(ControlTicket):
+
+    def escanear_qr(self, codigo_qr):
+        print(f"Escaneando QR: {codigo_qr}")
+        return self.validar_activacion_ticket(codigo_qr)
+    
+    def verificacion_qr(self, codigo_qr):
+        codigo_generado = self.generar_codigo(codigo_qr)
+        if codigo_qr == codigo_generado:
+            return "Código QR válido. Ticket autenticado."
+        else:
+            return "Código QR inválido o dupplicado."
+        
+class ReporteVentas:
+
+    def __init__(self, no_control_ticket, fecha, total_ventas, ingresos_totales, eventos_mas_populares):
+        self.no_control_ticket=no_control_ticket
+        self.fecha_=fecha
+        self.total_ventas=total_ventas
+        self.ingresos_totales=ingresos_totales
+        self.eventos_mas_populares=eventos_mas_populares
+    
+    def generar_reporte(self):
+        return (f"Reporte de Ventas - Fecha: {self.fecha_reporte}\n"
+                f"Total de ventas: {self.total_ventas}\n"
+                f"Ingresos totales: {self.ingresos_totales}\n"
+                f"Eventos más populares: {', '.join(self.eventos_mas_populares)}\n")
